@@ -1,106 +1,486 @@
-<!doctype html><html lang=en><head><meta charset=utf-8>
-<meta name=viewport content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Statistics review</title>
-<meta name="claude:search" content="A review site for class 11 and 12 statistics explanations. Reviewers pick a chapter, read each topic in English or Roman Urdu, then accept it or give feedback through a form.">
-<style>
-:root{--bg:#fbfcfd;--fg:#17233b;--line:#cfd8e6;--acc:#1d5fbf;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101a2c;--fg:#e8eef8;--line:#33445f;--acc:#8ab8ff;--on:#101a2c;color-scheme:dark}}
-:root[data-theme=dark]{--bg:#101a2c;--fg:#e8eef8;--line:#33445f;--acc:#8ab8ff;--on:#101a2c;color-scheme:dark}
-body{background:var(--bg);color:var(--fg);font:17px/1.6 system-ui,sans-serif;max-width:40rem;margin:auto;padding:1rem}
-h1{font-size:1.6rem;line-height:1.2}h2{font-size:1.1rem;margin-top:1.8rem}
-button,.btn{font:inherit;border:1px solid var(--acc);background:none;color:var(--acc);padding:.45rem 1rem;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
-button[aria-pressed=true],.btn{background:var(--acc);color:var(--on)}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}td,th{border:1px solid var(--line);padding:.4rem;text-align:center}
-.math,.ans{border-left:4px solid var(--acc);padding-left:1rem}.ans{font-weight:700}
-footer{border-top:1px solid var(--line);margin-top:2rem;padding-top:1rem}
-article{border-top:1px solid var(--line);margin-top:1.5rem}.row{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
-.text{white-space:pre-wrap}img{max-width:100%}
-</style></head><body><main id=app><p>Loading topics…</p></main><script>
-// 1. Paste the published CSV link of your Live tab here.
-const DATA_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQE_9x6razCFjcBbb_P-xYG3XQcjYeni3RgqbKbpYEpoKnYPeTaBqbTRtFGqY5ZDFCIm7GAN2XKf3vI/pub?gid=1507873242&single=true&output=csv";
-// 2. Your pre-filled form link. Option names below must match the form exactly.
-const PREFILL = "https://docs.google.com/forms/d/e/1FAIpQLSeGBjv9uqu_GcvbDLH-4zl_FF6J3LwqVcL5Om0rsBEQ1dDXqg/viewform?usp=pp_url&entry.2137897282=2nd+year+content&entry.1121038569=Chapter+2&entry.190172051=TOPIC&entry.1299742587=QUESTION";
-const SECTIONS = {en:"English explanation", ur:"Urdu explanation", ex:"Solved example", graph:"Graph", life:"Real-life use"};
 
-let topics=[], lang="en", seen=[];
-try{seen=JSON.parse(localStorage.getItem("seen2"))||[]}catch(e){}
-const app=document.getElementById("app");
-function csv(s){
-  const rows=[[]]; let v="", q=false;
-  for(let i=0;i<s.length;i++){
-    const c=s[i];
-    if(q){ if(c!=='"') v+=c; else if(s[i+1]==='"'){v+='"';i++} else q=false }
-    else if(c==='"') q=true;
-    else if(c===","){rows.at(-1).push(v);v=""}
-    else if(c==="\n"){rows.at(-1).push(v);v="";rows.push([])}
-    else if(c!=="\r") v+=c;
-  }
-  rows.at(-1).push(v); return rows;
+<style>
+:root {
+  --bg: #fbfcfd;
+  --fg: #17233b;
+  --line: #cfd8e6;
+  --acc: #1d5fbf;
+  --on: #fff;
+  color-scheme: light;
+  box-sizing: border-box;
 }
-const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-// "## " makes a heading; lines starting with | make a table.
-function fmt(s){
-  let out="", table=[], text=[];
-  const flush=()=>{
-    if(text.join("").trim()) out+=`<div class=text>${text.join("\n")}</div>`;
-    if(table.length) out+="<div class=scroll><table>"+table.map(r=>"<tr>"+r.split("|").slice(1,-1).map(c=>`<td>${c.trim()}</td>`).join("")+"</tr>").join("")+"</table></div>";
-    text=[]; table=[];
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #101a2c;
+    --fg: #e8eef8;
+    --line: #33445f;
+    --acc: #8ab8ff;
+    --on: #101a2c;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme=dark] {
+  --bg: #101a2c;
+  --fg: #e8eef8;
+  --line: #33445f;
+  --acc: #8ab8ff;
+  --on: #101a2c;
+  color-scheme: dark;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font: 17px/1.6 system-ui, sans-serif;
+  max-width: 40rem;
+  margin: auto;
+  padding: 1rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+h2 {
+  font-size: 1.1rem;
+  margin-top: 1.8rem;
+}
+
+button, .btn {
+  font: inherit;
+  border: 1px solid var(--acc);
+  background: none;
+  color: var(--acc);
+  padding: .45rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+button[aria-pressed=true], .btn {
+  background: var(--acc);
+  color: var(--on);
+}
+
+a {
+  color: var(--acc);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 1rem 0;
+}
+
+td, th {
+  border: 1px solid var(--line);
+  padding: .4rem;
+  text-align: center;
+}
+
+.math, .ans {
+  border-left: 4px solid var(--acc);
+  padding-left: 1rem;
+}
+
+.ans {
+  font-weight: 700;
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 2rem;
+  padding-top: 1rem;
+}
+
+article {
+  border-top: 1px solid var(--line);
+  margin-top: 1.5rem;
+}
+
+.row {
+  display: flex;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+
+.text {
+  white-space: pre-wrap;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+figure {
+  margin: 1rem 0;
+}
+
+figcaption {
+  font-size: .9rem;
+}
+
+.fraction {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  text-align: center;
+  margin: .3rem;
+}
+
+.numerator {
+  border-bottom: 1px solid currentColor;
+  padding: .2rem;
+}
+
+.denominator {
+  padding: .2rem;
+}
+</style>
+</head>
+
+<body>
+<main id="app">
+  <p>Loading topics…</p>
+</main>
+
+<script>
+// Published CSV link of your Live tab.
+const DATA_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQE_9x6razCFjcBbb_P-xYG3XQcjYeni3RgqbKbpYEpoKnYPeTaBqbTRtFGqY5ZDFCIm7GAN2XKf3vI/pub?gid=1507873242&single=true&output=csv";
+
+// Your pre-filled Google Form link.
+const PREFILL = "https://docs.google.com/forms/d/e/1FAIpQLSeGBjv9uqu_GcvbDLH-4zl_FF6J3LwqVcL5Om0rsBEQ1dDXqg/viewform?usp=pp_url&entry.2137897282=2nd+year+content&entry.1121038569=Chapter+2&entry.190172051=TOPIC&entry.1299742587=QUESTION";
+
+const SECTIONS = {
+  en: "English explanation",
+  ur: "Urdu explanation",
+  ex: "Solved example",
+  graph: "Graph",
+  life: "Real-life use"
+};
+
+let topics = [];
+let lang = "en";
+let seen = [];
+
+try {
+  seen = JSON.parse(localStorage.getItem("seen2")) || [];
+} catch (e) {}
+
+const app = document.getElementById("app");
+
+// Read Google Sheets CSV.
+function csv(s) {
+  const rows = [[]];
+  let v = "";
+  let q = false;
+
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+
+    if (q) {
+      if (c !== '"') {
+        v += c;
+      } else if (s[i + 1] === '"') {
+        v += '"';
+        i++;
+      } else {
+        q = false;
+      }
+    } else if (c === '"') {
+      q = true;
+    } else if (c === ",") {
+      rows.at(-1).push(v);
+      v = "";
+    } else if (c === "\n") {
+      rows.at(-1).push(v);
+      v = "";
+      rows.push([]);
+    } else if (c !== "\r") {
+      v += c;
+    }
+  }
+
+  rows.at(-1).push(v);
+  return rows;
+}
+
+const esc = s => String(s ?? "")
+  .replace(/&/g, "&amp;")
+  .replace(/</g, "&lt;")
+  .replace(/>/g, "&gt;")
+  .replace(/"/g, "&quot;");
+
+// Render approved HTML from your Live sheet.
+// Plain text, ## headings and pipe tables also work.
+function fmt(s) {
+  if (!s) return "";
+
+  // Fix: preserve HTML formatting from the Live sheet.
+  if (/^\s*<(?:h[1-6]|p|table|div|section|figure|ul|ol)\b/i.test(s)) {
+    return s;
+  }
+
+  let out = "";
+  let table = [];
+  let text = [];
+
+  const flush = () => {
+    if (text.join("").trim()) {
+      out += `<div class="text">${text.join("\n")}</div>`;
+    }
+
+    if (table.length) {
+      out += '<div class="scroll"><table>' +
+        table.map(r =>
+          "<tr>" +
+          r.split("|").slice(1, -1)
+            .map(c => `<td>${c.trim()}</td>`)
+            .join("") +
+          "</tr>"
+        ).join("") +
+        "</table></div>";
+    }
+
+    text = [];
+    table = [];
   };
-  for(const l of esc(s).split("\n")){
-    if(l.startsWith("|")){ if(text.length) flush(); table.push(l) }
-    else if(l.startsWith("## ")){ flush(); out+=`<h2>${l.slice(3)}</h2>` }
-    else { if(table.length) flush(); text.push(l) }
+
+  for (const l of esc(s).split("\n")) {
+    if (l.startsWith("|")) {
+      if (text.length) flush();
+      table.push(l);
+    } else if (l.startsWith("## ")) {
+      flush();
+      out += `<h2>${l.slice(3)}</h2>`;
+    } else {
+      if (table.length) flush();
+      text.push(l);
+    }
   }
-  flush(); return out;
+
+  flush();
+  return out;
 }
-const key=t=>"y"+t.year+"-c"+t.chapter;
-const mark=t=>t.id+"|"+[t.en,t.ur,t.ex,t.graph,t.life].join("~");
-const hash=s=>[...s].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,0);
-const left=()=>topics.filter(t=>!seen.includes(hash(mark(t))));
-function link(t,section){
-  const u=new URL(PREFILL), out=new URLSearchParams();
-  for(const [k,v] of u.searchParams){
-    let n=v;
-    if(v==="2nd year content") n=t.year==="1"?"1st year content":"2nd year content";
-    else if(v==="Chapter 2") n="Chapter "+t.chapter;
-    else if(v==="TOPIC") n=t.id;
-    else if(v==="QUESTION") n=t.qid;
-    else if(v==="English explanation") n=SECTIONS[section];
-    if(n) out.append(k,n);
+
+const key = t => "y" + t.year + "-c" + t.chapter;
+
+const mark = t =>
+  t.id + "|" + [t.en, t.ur, t.ex, t.graph, t.life].join("~");
+
+const hash = s =>
+  [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 0);
+
+const left = () =>
+  topics.filter(t => !seen.includes(hash(mark(t))));
+
+// Create a feedback form link.
+function link(t, section) {
+  const u = new URL(PREFILL);
+  const out = new URLSearchParams();
+
+  for (const [k, v] of u.searchParams) {
+    let n = v;
+
+    if (v === "2nd year content") {
+      n = t.year === "1"
+        ? "1st year content"
+        : "2nd year content";
+    } else if (v === "Chapter 2") {
+      n = "Chapter " + t.chapter;
+    } else if (v === "TOPIC") {
+      n = t.id;
+    } else if (v === "QUESTION") {
+      n = t.qid || t.title;
+    } else if (v === "English explanation") {
+      n = SECTIONS[section];
+    }
+
+    if (n) out.append(k, n);
   }
-  u.search=out; return u.href;
+
+  u.search = out;
+  return u.href;
 }
-function block(t,section,title,html){
-  return `<article>${title?`<h2>${title}</h2>`:""}${html}<p><a class=btn target=_blank rel=noopener href="${esc(link(t,section))}">Comment</a></p></article>`;
+
+function block(t, section, title, html) {
+  return `
+    <article>
+      ${title ? `<h2>${esc(title)}</h2>` : ""}
+      ${html}
+      <p>
+        <a class="btn"
+           target="_blank"
+           rel="noopener"
+           href="${esc(link(t, section))}">
+          Comment
+        </a>
+      </p>
+    </article>
+  `;
 }
-function render(){
-  const here=location.hash.slice(1), t=left().find(x=>key(x)===here);
-  if(!t){
-    const m={}; left().forEach(x=>m[key(x)]=x);
-    app.innerHTML=`<h1>${topics.some(x=>key(x)===here)?"Chapter finished":"Chapters to review"}</h1>`+(Object.values(m).map(x=>`<p><a class=btn href="#${esc(key(x))}">Year ${esc(x.year)}, Chapter ${esc(x.chapter)}: ${esc(x.chapterName)}</a></p>`).join("")||"<p>You have seen all current topics. New explanations may come next week.</p>");
+
+function render() {
+  const here = location.hash.slice(1);
+  const t = left().find(x => key(x) === here);
+
+  if (!t) {
+    const chapters = {};
+
+    left().forEach(x => {
+      chapters[key(x)] = x;
+    });
+
+    app.innerHTML = `
+      <h1>${topics.some(x => key(x) === here)
+        ? "Chapter finished"
+        : "Chapters to review"}</h1>
+    ` + (
+      Object.values(chapters).map(x => `
+        <p>
+          <a class="btn" href="#${esc(key(x))}">
+            Year ${esc(x.year)}, Chapter ${esc(x.chapter)}:
+            ${esc(x.chapterName)}
+          </a>
+        </p>
+      `).join("") ||
+      "<p>You have seen all current topics. New explanations may come next week.</p>"
+    );
+
     return;
   }
-  const l=t[lang]?lang:(t.en?"en":"ur");
-  const langs=[["en","English"],["ur","Roman Urdu"]].filter(([c])=>t[c]).map(([c,n])=>`<button data-l=${c} aria-pressed=${c===l}>${n}</button>`).join("");
-  app.innerHTML=`<p><a href="#home">All chapters</a></p><p>${esc(t.chapterName)}</p><h1>${esc(t.title)}</h1><p>Topic ID: ${esc(t.id)}</p><div class=row>${langs}</div>`
-   +block(t,l,"",fmt(t[l]))
-   +(t.ex?block(t,"ex","Solved example",fmt(t.ex)):"")
-   +(t.graph.startsWith("https://")?block(t,"graph","Graph",`<img src="${esc(t.graph)}" alt="Graph for ${esc(t.title)}">`):"")
-   +(t.life?block(t,"life","Real-life use",fmt(t.life)):"")
-   +`<div class=row><button id=next>Looks good, next</button></div>`;
-  app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{lang=b.dataset.l;render()});
-  document.getElementById("next").onclick=()=>{seen.push(hash(mark(t)));try{localStorage.setItem("seen2",JSON.stringify(seen))}catch(e){}render();scrollTo(0,0)};
+
+  const l = t[lang] ? lang : (t.en ? "en" : "ur");
+
+  const langs = [
+    ["en", "English"],
+    ["ur", "Roman Urdu"]
+  ]
+    .filter(([c]) => t[c])
+    .map(([c, n]) => `
+      <button data-l="${c}" aria-pressed="${c === l}">
+        ${n}
+      </button>
+    `)
+    .join("");
+
+  app.innerHTML = `
+    <p><a href="#home">All chapters</a></p>
+    <p>${esc(t.chapterName)}</p>
+    <h1>${esc(t.title)}</h1>
+    <p>Topic ID: ${esc(t.id)}</p>
+    <div class="row">${langs}</div>
+  `
+  + block(t, l, "", fmt(t[l]))
+  + (t.ex
+      ? block(t, "ex", "Solved example", fmt(t.ex))
+      : "")
+  + (t.graph.startsWith("https://")
+      ? block(
+          t,
+          "graph",
+          "Graph",
+          `<img src="${esc(t.graph)}"
+                alt="Graph for ${esc(t.title)}">`
+        )
+      : "")
+  + (t.life
+      ? block(t, "life", "Real-life use", fmt(t.life))
+      : "")
+  + `
+    <div class="row">
+      <button id="next">Looks good, next</button>
+    </div>
+  `;
+
+  app.querySelectorAll("[data-l]").forEach(b => {
+    b.onclick = () => {
+      lang = b.dataset.l;
+      render();
+    };
+  });
+
+  document.getElementById("next").onclick = () => {
+    seen.push(hash(mark(t)));
+
+    try {
+      localStorage.setItem("seen2", JSON.stringify(seen));
+    } catch (e) {}
+
+    render();
+    scrollTo(0, 0);
+  };
 }
-async function load(){
-  if(!DATA_URL){app.innerHTML="<p>Add your Live tab CSV link to DATA_URL.</p>";return}
-  try{
-    const r=await fetch(DATA_URL+"&t="+Date.now());
-    if(!r.ok) throw new Error(r.status);
-    const [head,...rows]=csv(await r.text());
-    const names={id:"Topic ID",year:"Year",chapter:"Chapter",chapterName:"Chapter name",title:"Title",qid:"Question ID",en:"English",ur:"Roman Urdu",ex:"Solved example",graph:"Graph",life:"Real-life use"};
-    topics=rows.map(row=>Object.fromEntries(Object.entries(names).map(([k,h])=>[k,(row[head.indexOf(h)]||"").trim()]))).filter(t=>t.id&&(t.en||t.ur));
-    render(); addEventListener("hashchange",()=>{render();scrollTo(0,0)});
-  }catch(e){app.innerHTML="<p>Could not load the topics. Check the CSV link and reload.</p>"}
+
+async function load() {
+  if (!DATA_URL) {
+    app.innerHTML =
+      "<p>Add your Live tab CSV link to DATA_URL.</p>";
+    return;
+  }
+
+  try {
+    const r = await fetch(DATA_URL + "&t=" + Date.now());
+
+    if (!r.ok) throw new Error(r.status);
+
+    const [head, ...rows] = csv(await r.text());
+
+    const names = {
+      id: "Topic ID",
+      year: "Year",
+      chapter: "Chapter",
+      chapterName: "Chapter name",
+      title: "Title",
+      qid: "Question ID",
+      en: "English",
+      ur: "Roman Urdu",
+      ex: "Solved example",
+      graph: "Graph",
+      life: "Real-life use"
+    };
+
+    topics = rows
+      .map(row =>
+        Object.fromEntries(
+          Object.entries(names).map(([k, h]) => [
+            k,
+            (row[head.indexOf(h)] || "").trim()
+          ])
+        )
+      )
+      .filter(t => t.id && (t.en || t.ur));
+
+    render();
+
+    addEventListener("hashchange", () => {
+      render();
+      scrollTo(0, 0);
+    });
+
+  } catch (e) {
+    app.innerHTML =
+      "<p>Could not load the topics. Check the CSV link and reload.</p>";
+  }
 }
+
 load();
-</script></body></html>
+</script>
+</body>
+</html>
